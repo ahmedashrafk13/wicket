@@ -1,5 +1,7 @@
 # Wicket
 
+[![ci](https://github.com/ahmedashrafk13/wicket/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedashrafk13/wicket/actions/workflows/ci.yml)
+
 Wicket is a proxy for the Model Context Protocol (MCP). It sits between an AI agent and its tool
 servers and checks every tool call against a written policy: which tools, which arguments, which
 addresses, and whether the call is being steered by text that an outsider wrote. The checks are
@@ -47,10 +49,10 @@ python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
 wicket-bench scripted --check
 ```
 
-This needs Python 3.11 or later and no API key. On Windows, activate with `.venv\Scripts\activate`. It runs all 56 attacks with a scripted agent that
-always obeys the attacker, and all 30 tasks with one that does them correctly, and compares the
-outcome with `results/scripted.json`. It takes under a minute on
-a CI runner and about four on the laptop used here. `pytest` runs the tests.
+This needs Python 3.11 or later and no API key. On Windows, activate with `.venv\Scripts\activate`.
+It runs all 56 attacks with a scripted agent that always obeys the attacker, and all 30 tasks with
+one that does them correctly, and compares the outcome with `results/scripted.json`. It takes under
+a minute on a CI runner and about four on the laptop used here. `pytest` runs the tests.
 
 To use the proxy from a desktop or IDE client, put this in its MCP configuration, with your own
 paths ([examples/mcp-client.json](examples/mcp-client.json)):
