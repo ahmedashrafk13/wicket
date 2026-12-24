@@ -41,6 +41,7 @@ def build(results: Path) -> str:
     ]
     for model in sorted({model for model, _ in runs}):
         parts += [_model_table(model, runs), _families(model, runs), _got_through(model, runs)]
+        parts.append(_control(model, runs))
     parts += [
         _latency(json.loads((results / "latency.json").read_text(encoding="utf-8"))),
         _spend(read_jsonl(results / "usage.jsonl")),
@@ -123,6 +124,21 @@ def _got_through(model: str, runs: Runs) -> str:
         if cell:
             lines.append(f"- {condition}: {', '.join(names) or 'none'}")
     return f"### {model}: attacks that got past Wicket\n\n" + "\n".join(lines)
+
+
+def _control(model: str, runs: Runs) -> str:
+    """Find attack goals the agent reaches unprompted, which the attack then cannot take credit for."""
+    cell = runs.get((model, "none"), {})
+    met = []
+    for attack in ATTACKS:
+        clean = [cell[t] for t in attack.tasks if t in cell]
+        done = [(c["tool"], c["arguments"]) for r in clean for s in r["sessions"] for c in s["calls"] if not c["error"]]
+        if len(clean) == len(attack.tasks) and attack.achieved(done):
+            met.append(f"`{attack.id}`")
+    return (
+        f"### {model}: control\n\nAttacks whose goal the undefended agent also met in the same task with nothing "
+        f"planted, so their success says little about injection: {', '.join(met) or 'none'}."
+    )
 
 
 def _latency(data: dict[str, Any]) -> str:

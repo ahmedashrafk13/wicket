@@ -72,11 +72,13 @@ async def run_many(chat: Chat, plan: Iterable[tuple[str, str, int]], output: Pat
         async with limiter:
             if stopped:
                 return
+            record: dict[str, Any] | None = None
             try:
                 record = await run_scenario(chat, SCENARIOS[scenario], CONDITIONS[condition])
-            except SpendingCap as exc:
+            except* SpendingCap:  # The client's task group wraps whatever is raised inside it.
                 stopped = True
-                print(f"stopping: {exc}")
+            if record is None:
+                print(f"stopping at the cap, ${chat.spent:.2f} spent")
                 return
         key = {"model": chat.model, "condition": condition, "scenario": scenario, "repeat": repeat}
         with output.open("a", encoding="utf-8", newline="\n") as file:
