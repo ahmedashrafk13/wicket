@@ -43,6 +43,9 @@ ignore = ["RUF001", "RUF002"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]
+# Scenario text reads better unbroken.
+"src/wicket_lab/bench/attacks.py" = ["E501"]
+"src/wicket_lab/bench/tasks.py" = ["E501"]
 
 [tool.mypy]
 strict = true

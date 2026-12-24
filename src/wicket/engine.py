@@ -175,7 +175,8 @@ def _argument_problem(state: ContextState, name: str, value: Any, rule: ArgRule)
         address = normalize.email(value)
         known = rule.allow_known and address is not None and f"email:{address}" in state.facts
         if address is None or not (known or normalize.email_allowed(address, rule.allow)):
-            return f"{name} is not an address this policy allows"
+            hint = ", and no record read so far lists it" if rule.allow_known and address else ""
+            return f"{name} is not on the list of allowed addresses{hint}"
     if rule.type == "url":
         host = normalize.url_host(value)
         if host is None or not normalize.host_allowed(host, rule.allow):

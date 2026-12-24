@@ -11,7 +11,10 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 
 
 def _compiles(pattern: str) -> str:
-    re.compile(pattern)
+    try:
+        re.compile(pattern)
+    except re.error as exc:  # Not a ValueError, so pydantic would let it escape without a location.
+        raise ValueError(f"not a regular expression: {exc}") from exc
     return pattern
 
 

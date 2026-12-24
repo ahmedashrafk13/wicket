@@ -78,6 +78,7 @@ class AuditLog:
     """Writer for one log file. Each proxy process starts its own, so two can never interleave."""
 
     def __init__(self, path: Path, key: bytes | None = None) -> None:
+        self.path = path
         self._key = key
         self._broken = False
         self.head = Head(0, GENESIS)

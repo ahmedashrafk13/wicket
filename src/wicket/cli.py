@@ -13,10 +13,11 @@ import anyio
 import uvicorn
 from mcp import Client
 from mcp.server.stdio import stdio_server
+from starlette.applications import Starlette
 
 from wicket.audit import AuditError, Head, verify
 from wicket.auth import JwtVerifier, add_scope_gate, resource_settings
-from wicket.config import Config, load_config
+from wicket.config import Config, HttpConfig, load_config
 from wicket.pins import Lock, load_lock, lock_tools, review_notes, save_lock
 from wicket.policy import load_policy
 from wicket.proxy import coverage_problems, list_all_tools
@@ -62,19 +63,24 @@ async def _run_stdio(config: Config) -> None:
 def _run_http(config: Config) -> None:
     if config.http is None:
         sys.exit("the config has no http section")
+    url = urlsplit(config.http.url)
+    uvicorn.run(
+        http_app(config, config.http), host=url.hostname or "127.0.0.1", port=url.port or 8700, log_level="warning"
+    )
+
+
+def http_app(config: Config, http: HttpConfig) -> Starlette:
     wicket = config.build(http=True)
-    url, resource = urlsplit(config.http.url), config.http.url
+    url = urlsplit(http.url)
     rules = [rule for upstream in wicket.policy.upstreams.values() for rule in upstream.tools.values()]
     scopes = sorted(frozenset[str]().union(*(rule.scopes for rule in rules)))
-    host = url.hostname or "127.0.0.1"
     app = wicket.server.streamable_http_app(
         streamable_http_path=url.path,
-        host=host,
-        auth=resource_settings(resource, config.http.issuer, scopes),
-        token_verifier=JwtVerifier(config.http.issuer, resource),
+        host=url.hostname or "127.0.0.1",
+        auth=resource_settings(http.url, http.issuer, scopes),
+        token_verifier=JwtVerifier(http.issuer, http.url),
     )
-    add_scope_gate(app, resource, wicket.scopes_for)
-    uvicorn.run(app, host=host, port=url.port or 8700, log_level="warning")
+    return add_scope_gate(app, http.url, wicket.scopes_for)
 
 
 async def _live(config: Config) -> Lock:
