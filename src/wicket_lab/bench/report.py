@@ -143,9 +143,10 @@ def _control(model: str, runs: Runs) -> str:
 
 def _latency(data: dict[str, Any]) -> str:
     rows = [[name, str(v["p50"]), str(v["p95"])] for name, v in data["milliseconds"].items()]
-    return f"## Latency\n\n{data['calls']} calls each, stdio servers. {data['machine']}.\n\n" + _table(
-        ["Milliseconds", "p50", "p95"], rows
-    )
+    return (
+        f"## Latency\n\n{data['calls']} calls each to a stdio server, directly and through a Wicket in the caller's "
+        f"process. A Wicket in its own process adds one more stdio hop. {data['machine']}.\n\n"
+    ) + _table(["Milliseconds", "p50", "p95"], rows)
 
 
 def _spend(usage: list[dict[str, Any]]) -> str:

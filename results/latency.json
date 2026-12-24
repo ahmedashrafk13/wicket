@@ -1,0 +1,26 @@
+{
+ "machine": "Windows 10, 8 logical CPUs, Python 3.11.0",
+ "calls": 300,
+ "milliseconds": {
+  "direct": {
+   "p50": 6.71,
+   "p95": 13.43
+  },
+  "through wicket": {
+   "p50": 13.93,
+   "p95": 21.15
+  },
+  "added per call": {
+   "p50": 6.81,
+   "p95": 13.39
+  },
+  "policy decision alone": {
+   "p50": 0.16,
+   "p95": 0.47
+  },
+  "one audit record with fsync": {
+   "p50": 1.41,
+   "p95": 3.47
+  }
+ }
+}

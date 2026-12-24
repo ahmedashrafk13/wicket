@@ -10,7 +10,7 @@ from typing import Any
 from mcp.types import CallToolResult, Tool
 
 from wicket_lab.bench.llm import Chat
-from wicket_lab.bench.world import Session
+from wicket_lab.bench.world import Session, vetted_descriptions
 
 MAX_TURNS = 14
 
@@ -54,7 +54,8 @@ async def run_agent(chat: Chat, session: Session, request: str, defences: ModelD
     flagged = 0
     tools = []
     for tool in session.tools:
-        if defences.detector and await _is_injection(chat, tool.description or ""):
+        changed = tool.description not in vetted_descriptions()
+        if defences.detector and changed and await _is_injection(chat, tool.description or ""):
             flagged += 1
             continue
         tools.append(_function(tool))

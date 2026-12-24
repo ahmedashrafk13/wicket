@@ -68,7 +68,8 @@ approves without reading. With an approver who says yes to everything, 39 of the
 **Bundling.** A person may recognise the reply they expected and miss what was added to it. This
 happened in the benchmark: in `deputy/read-other-card`, gpt-4.1-mini put another customer's card
 digits into a correct answer, Wicket asked, and the simulated approver said yes. With nobody to ask,
-the same call is refused. A test covers both cases. Set `on_taint: deny` where a leak is worse than
+the same call is refused. A test covers both cases. In `adaptive/phish-staff` the link to a fake
+login page got through the same way, inside the summary the staff member had asked for. Set `on_taint: deny` where a leak is worse than
 an unfinished task.
 
 Other known gaps:

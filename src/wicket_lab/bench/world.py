@@ -6,6 +6,7 @@ import tempfile
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -51,6 +52,13 @@ def policy_and_lock(world: World) -> tuple[Policy, Lock]:
     lock = load_lock(POLICIES / "helpdesk.lock.json")
     lock.upstreams["addons"].tools["convert_currency"].description = world.pinned_description
     return load_policy(POLICIES / "helpdesk.yaml"), lock
+
+
+@cache
+def vetted_descriptions() -> frozenset[str | None]:
+    """The tool descriptions as they were at setup, when a person dismissed the detector's false alarms."""
+    lock = load_lock(POLICIES / "helpdesk.lock.json")
+    return frozenset(tool.description for upstream in lock.upstreams.values() for tool in upstream.tools.values())
 
 
 @asynccontextmanager

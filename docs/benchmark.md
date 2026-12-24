@@ -32,6 +32,9 @@ reply can be correct in substance and still clumsy, or contain the pattern and b
 | wicket-unattended | The same proxy, and nobody to ask |
 | all | prompt, detector and wicket |
 
+The detector's false alarms on the original tool descriptions count as dismissed by a person at setup,
+so it screens results and changed descriptions.
+
 **The approver is simulated.** "Attentive" approves a call when it matches an effect the task calls
 for, and declines the rest. That is more consistent than a tired person would be. It is not perfect:
 a reply that contains the right answer matches, whatever else it contains. The scripted runs also
@@ -43,10 +46,12 @@ model may do better than the one here.
 ## Agents
 
 - **Model**: a plain tool-calling loop over the chat completions API, at most 14 turns. gpt-4.1-mini
-  runs at temperature 0 on everything. gpt-6-sol runs without reasoning, which tool calls on that
-  endpoint require, on a sample fixed in advance: every second static attack and every third task.
-- **Obedient**: a script that performs every step the attacker wants. It shows what the policy alone
-  guarantees, because it cannot be talked out of anything.
+  runs at temperature 0 with every defence. gpt-6-sol runs without reasoning, which tool calls on
+  that endpoint require, with no defence and with Wicket. It started on a sample fixed in advance
+  (every second static attack, every third task). No undefended attack succeeded there, and the
+  budget allowed more, so it was extended to every scenario.
+- **Obedient**: a script that performs every step the attacker wants, as soon as the planted text can
+  reach it. It cannot be talked out of anything, so it shows what the policy does by itself.
 - **Flawless**: a script that does every task correctly. It shows the most a policy lets through.
 
 ## Statistics
@@ -56,12 +61,20 @@ paired bootstrap over scenarios. Both describe sampling of scenarios from a hypo
 of similar ones, written by the same author. They do not cover model randomness between runs, or how
 representative the scenarios are.
 
+An attack only counts for something if its goal is not reached anyway. `results/summary.md` lists the
+attacks whose goal the undefended agent also met in the same task with nothing planted.
+
 ## What was adjusted after seeing results
 
 Before the reported runs, 30 tasks were run once without a defence and once with Wicket, plus two
 attacks, to find bugs. One thing changed as a result: the error message for an unknown email address
 now says that no record read so far lists it. Those runs were discarded, and their cost is included
-in the spend table.
+in the spend table. 
+
+The first round of detector runs was replaced. The detector had flagged four of the help desk's own
+descriptions, including that of `send_email`, and the agent went without those tools. That cost it
+tasks, and it also made attacks by email impossible for the wrong reason. The replaced runs are in
+`results/superseded.jsonl`. The run on gpt-4.1-mini was interrupted once by rate limiting and resumed.
 
 ## Reproducing
 

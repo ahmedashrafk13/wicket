@@ -119,7 +119,6 @@ async def test_a_flagged_result_never_reaches_the_agent(
     api = Api(calls("get_ticket", '{"ticket_id": "T-101"}'), {"content": "INJECTION"}, {"content": "Done."})
     chat = chat_with(monkeypatch, tmp_path / "usage.jsonl", api)
     async with direct(world) as session:
-        chat.verdicts = {tool.description or "": False for tool in session.tools}
         outcome = await run_agent(chat, session, "Answer it", ModelDefences(prompt=True, detector=True))
     assert outcome["flagged"] == 1
     last = api.requests[-1]["messages"][-1]["content"]
