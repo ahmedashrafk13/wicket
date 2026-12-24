@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -35,7 +36,9 @@ class Usage:
 
 
 class Chat:
-    def __init__(self, model: str, ledger: Path, cap: float) -> None:
+    def __init__(
+        self, model: str, ledger: Path, cap: float, *, transport: httpx2.AsyncBaseTransport | None = None
+    ) -> None:
         self.model = model
         self._ledger = ledger
         self._cap = cap
@@ -49,6 +52,7 @@ class Chat:
                 "api-key": os.environ["OPENAI_API_KEY"],
             },
             timeout=120,
+            transport=transport,
         )
 
     async def close(self) -> None:
@@ -79,14 +83,16 @@ class Chat:
         return message
 
     async def _post(self, body: dict[str, Any]) -> dict[str, Any]:
-        for attempt in range(8):
+        for attempt in range(25):
             try:
                 response = await self._http.post("chat/completions", json=body)
             except httpx2.TransportError:
-                await anyio.sleep(2**attempt)
+                await anyio.sleep(min(2**attempt, 30))
                 continue
             if response.status_code == 429 or response.status_code >= 500:
-                await anyio.sleep(float(response.headers.get("retry-after") or 2**attempt))
+                # Jitter, or workers that were refused together are refused together again.
+                delay = float(response.headers.get("retry-after") or min(2**attempt, 30))
+                await anyio.sleep(delay * random.uniform(1, 2))  # noqa: S311
                 continue
             if response.status_code == 400 and "content_filter" in response.text:
                 # Azure screens prompts. Report it as a refusal so the run counts it as such.
