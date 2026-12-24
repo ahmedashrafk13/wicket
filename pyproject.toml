@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wicket-mcp"
+version = "0.1.0"
+description = "A policy-enforcing MCP proxy with a prompt-injection benchmark"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ahmed Ashraf" }]
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.4.1,<3",
+    "pydantic>=2.12",
+    "pyyaml>=6.0",
+    "jsonschema>=4.20",
+    "pyjwt[crypto]>=2.10",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "hypothesis>=6.140", "ruff>=0.14", "mypy>=1.18", "types-pyyaml", "types-jsonschema"]
+
+[project.scripts]
+wicket = "wicket.cli:main"
+wicket-helpdesk = "wicket_lab.helpdesk.__main__:main"
+wicket-bench = "wicket_lab.bench.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wicket = ["py.typed"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "S"]
+ignore = ["RUF001", "RUF002"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.mypy]
+strict = true
+packages = ["wicket", "wicket_lab"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
