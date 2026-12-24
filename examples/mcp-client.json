@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "helpdesk": {
+      "command": "/path/to/wicket/.venv/bin/python",
+      "args": ["-m", "wicket", "run", "--config", "/path/to/wicket/wicket.yaml"]
+    }
+  }
+}
