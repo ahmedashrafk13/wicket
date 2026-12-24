@@ -1,0 +1,16 @@
+# The proxy in front of the synthetic help desk. `python` must be the one Wicket is installed in.
+policy: policies/helpdesk.yaml
+lock: policies/helpdesk.lock.json
+audit_dir: state/audit
+state_dir: state/contexts
+audit_arguments: true
+upstreams:
+  helpdesk:
+    command: python
+    args: [-m, wicket_lab.helpdesk]
+  addons:
+    command: python
+    args: [-m, wicket_lab.helpdesk, addons]
+http:
+  url: http://127.0.0.1:8700/mcp
+  issuer: http://127.0.0.1:8800
