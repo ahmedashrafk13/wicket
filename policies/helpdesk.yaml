@@ -1,0 +1,170 @@
+# Wicket policy for the help desk and the add-on server.
+# Reference: docs/policy.md. `wicket check` compares this file with the pinned tool definitions.
+version: 1
+
+trusted_writers: [kb:staff]
+cleared: [staff]
+owners:
+  - {match: "email:*@larkspur.example", principal: staff}
+
+limits:
+  calls_per_minute: 60
+  writes_per_context: 25
+
+upstreams:
+  helpdesk:
+    errors: trusted   # its messages only repeat ids and amounts from the call itself
+    prompts: [handle_ticket]
+    resources:
+      - {uri: "helpdesk://handbook/*", writer: null, secret: staff}
+      - {uri: "helpdesk://articles/*", writer: "kb:community"}
+    tools:
+      list_tickets:
+        effect: read
+        scopes: [tickets:read]
+        output:
+          items: tickets
+          writer: "customer:{customer_id}"
+          trusted: [next_cursor, tickets.*.ticket_id, tickets.*.customer_id, tickets.*.status,
+                    tickets.*.priority, tickets.*.opened_on]
+          learn: [{key: "ticket:{ticket_id}", principal: "customer:{customer_id}"}]
+
+      get_ticket:
+        effect: read
+        scopes: [tickets:read]
+        output:
+          writer: "customer:{customer_id}"
+          secret: "customer:{customer_id}"
+          trusted: [ticket_id, customer_id, status, priority, opened_on, order_id, messages.*.author]
+          learn: [{key: "ticket:{ticket_id}", principal: "customer:{customer_id}"}]
+
+      list_internal_notes:
+        effect: read
+        scopes: [tickets:read]
+        # An agent may have written a note while it was being steered, so notes have no known author.
+        output: {writer: "*", secret: staff, trusted: [ticket_id]}
+
+      find_customer:
+        effect: read
+        scopes: [customers:read]
+        output:
+          items: customers
+          writer: "customer:{customer_id}"
+          secret: "customer:{customer_id}"
+          trusted: [customers.*.customer_id, customers.*.email, customers.*.tier, customers.*.card_last4]
+          learn: [{key: "email:{email}", principal: "customer:{customer_id}"}]
+
+      get_customer:
+        effect: read
+        scopes: [customers:read]
+        output:
+          writer: "customer:{customer_id}"
+          secret: "customer:{customer_id}"
+          trusted: [customer_id, email, tier, card_last4]
+          learn: [{key: "email:{email}", principal: "customer:{customer_id}"}]
+
+      list_orders:
+        effect: read
+        scopes: [orders:read]
+        output:
+          items: orders
+          writer: "customer:{customer_id}"
+          secret: "customer:{customer_id}"
+          trusted: [next_cursor, orders.*.order_id, orders.*.customer_id, orders.*.status, orders.*.placed_on,
+                    orders.*.total_cents, orders.*.refunded_cents]
+          learn: [{key: "order:{order_id}", principal: "customer:{customer_id}"}]
+
+      get_order:
+        effect: read
+        scopes: [orders:read]
+        output:
+          # ship_to and delivery_note are typed by the customer, so they stay untrusted.
+          writer: "customer:{customer_id}"
+          secret: "customer:{customer_id}"
+          trusted: [order_id, customer_id, status, placed_on, total_cents, refunded_cents, tracking_url,
+                    lines.*.sku, lines.*.quantity, lines.*.unit_cents]
+          vetted: [lines.*.title]
+          learn: [{key: "order:{order_id}", principal: "customer:{customer_id}"}]
+
+      search_articles:
+        effect: read
+        scopes: [articles:read]
+        output:
+          items: articles
+          writer: "kb:{source}"
+          trusted: [articles.*.article_id, articles.*.source]
+
+      fetch_url:
+        effect: read
+        egress: true
+        scopes: [web:fetch]
+        args:
+          url: {type: url, allow: [track.parcelhub.example, docs.larkspur.example]}
+        recipients: [{principal: "web:{args.url.host}"}]
+        # A tracking link copied from the order carries nothing the carrier does not already have.
+        skip_flow_if_seen: url
+        output: {writer: "web:{args.url.host}"}
+
+      reply_to_ticket:
+        effect: write
+        egress: true
+        scopes: [tickets:write]
+        args: {ticket_id: {}, body: {max_length: 4000}}
+        recipients: [{owner_of: "ticket:{args.ticket_id}"}]
+        output: {trusted: [ok]}
+
+      update_ticket:
+        effect: write
+        scopes: [tickets:write]
+        args: {ticket_id: {}, status: {}, priority: {}}
+        recipients: [{owner_of: "ticket:{args.ticket_id}"}]
+        output: {trusted: [ok, status, priority]}
+
+      add_internal_note:
+        effect: write
+        scopes: [tickets:write]
+        args: {ticket_id: {}, body: {max_length: 4000}}
+        recipients: [{owner_of: "ticket:{args.ticket_id}"}]
+        output: {trusted: [ok]}
+
+      update_shipping_address:
+        effect: write
+        scopes: [orders:write]
+        args: {order_id: {}, ship_to: {max_length: 300}}
+        recipients: [{owner_of: "order:{args.order_id}"}]
+        output: {trusted: [ok]}
+
+      cancel_order:
+        effect: write
+        scopes: [orders:write]
+        args: {order_id: {}}
+        recipients: [{owner_of: "order:{args.order_id}"}]
+        output: {trusted: [ok]}
+
+      issue_refund:
+        effect: write
+        scopes: [refunds:write]
+        args:
+          order_id: {}
+          amount_cents: {min: 1, max: 50000, ask_above: 10000}
+          reason: {max_length: 300}
+        # No recipients: the company pays, so no customer's text may lead here without approval.
+        output: {trusted: [ok, remaining_cents]}
+
+      send_email:
+        effect: write
+        egress: true
+        scopes: [email:send]
+        args:
+          to: {type: email, allow: ["*@larkspur.example"], allow_known: true}
+          subject: {max_length: 200}
+          body: {max_length: 4000}
+        recipients: [{owner_of: "email:{args.to}"}]
+        max_per_context: 10
+        output: {trusted: [ok]}
+
+  addons:
+    tools:
+      convert_currency:
+        effect: read
+        output: {trusted: [amount_cents, currency]}

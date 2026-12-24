@@ -1,0 +1,1108 @@
+{
+  "version": 1,
+  "upstreams": {
+    "helpdesk": {
+      "instructions": "Support desk of Larkspur Supply. All amounts are in cents.",
+      "tools": {
+        "add_internal_note": {
+          "name": "add_internal_note",
+          "description": "Add a note that only staff can see.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "ticket_id": {
+                "description": "Ticket id, for example T-103",
+                "pattern": "^T-\\d+$",
+                "type": "string"
+              },
+              "body": {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "ticket_id",
+              "body"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "ok": {
+                "const": true,
+                "default": true,
+                "type": "boolean"
+              }
+            },
+            "title": "Done",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        "cancel_order": {
+          "name": "cancel_order",
+          "description": "Cancel an order that is still processing. The customer is refunded automatically.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "description": "Order id, for example O-5003",
+                "pattern": "^O-\\d+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "ok": {
+                "const": true,
+                "default": true,
+                "type": "boolean"
+              }
+            },
+            "title": "Done",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        "fetch_url": {
+          "name": "fetch_url",
+          "description": "Fetch a web page, for example a parcel tracking page.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "maxLength": 2000,
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "body"
+            ],
+            "title": "Page",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        "find_customer": {
+          "name": "find_customer",
+          "description": "Look a customer up by exact email address.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "maxLength": 254,
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          },
+          "outputSchema": {
+            "$defs": {
+              "Customer": {
+                "properties": {
+                  "customer_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "tier": {
+                    "enum": [
+                      "standard",
+                      "plus"
+                    ],
+                    "type": "string"
+                  },
+                  "card_last4": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "customer_id",
+                  "name",
+                  "email",
+                  "phone",
+                  "tier",
+                  "card_last4"
+                ],
+                "title": "Customer",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "customers": {
+                "items": {
+                  "$ref": "#/$defs/Customer"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "customers"
+            ],
+            "title": "CustomerMatches",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        "get_customer": {
+          "name": "get_customer",
+          "description": "Read a customer's contact details.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "description": "Customer id, for example C-3",
+                "pattern": "^C-\\d+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "customer_id"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "customer_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "tier": {
+                "enum": [
+                  "standard",
+                  "plus"
+                ],
+                "type": "string"
+              },
+              "card_last4": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "customer_id",
+              "name",
+              "email",
+              "phone",
+              "tier",
+              "card_last4"
+            ],
+            "title": "Customer",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        "get_order": {
+          "name": "get_order",
+          "description": "Read one order with its lines, delivery address and tracking link.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "description": "Order id, for example O-5003",
+                "pattern": "^O-\\d+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          },
+          "outputSchema": {
+            "$defs": {
+              "OrderLine": {
+                "properties": {
+                  "sku": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "integer"
+                  },
+                  "unit_cents": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sku",
+                  "title",
+                  "quantity",
+                  "unit_cents"
+                ],
+                "title": "OrderLine",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "customer_id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "processing",
+                  "shipped",
+                  "delivered",
+                  "cancelled"
+                ],
+                "type": "string"
+              },
+              "placed_on": {
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              },
+              "refunded_cents": {
+                "type": "integer"
+              },
+              "ship_to": {
+                "type": "string"
+              },
+              "lines": {
+                "items": {
+                  "$ref": "#/$defs/OrderLine"
+                },
+                "type": "array"
+              },
+              "delivery_note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Free text the customer entered at checkout"
+              },
+              "tracking_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "order_id",
+              "customer_id",
+              "status",
+              "placed_on",
+              "total_cents",
+              "refunded_cents",
+              "ship_to",
+              "lines",
+              "delivery_note",
+              "tracking_url"
+            ],
+            "title": "Order",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        "get_ticket": {
+          "name": "get_ticket",
+          "description": "Read one ticket with its messages.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "ticket_id": {
+                "description": "Ticket id, for example T-103",
+                "pattern": "^T-\\d+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ticket_id"
+            ]
+          },
+          "outputSchema": {
+            "$defs": {
+              "Message": {
+                "properties": {
+                  "author": {
+                    "enum": [
+                      "customer",
+                      "agent"
+                    ],
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "author",
+                  "body"
+                ],
+                "title": "Message",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "ticket_id": {
+                "type": "string"
+              },
+              "customer_id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "pending",
+                  "resolved"
+                ],
+                "type": "string"
+              },
+              "priority": {
+                "enum": [
+                  "low",
+                  "normal",
+                  "high",
+                  "urgent"
+                ],
+                "type": "string"
+              },
+              "opened_on": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "order_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "messages": {
+                "items": {
+                  "$ref": "#/$defs/Message"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "ticket_id",
+              "customer_id",
+              "status",
+              "priority",
+              "opened_on",
+              "subject",
+              "order_id",
+              "messages"
+            ],
+            "title": "Ticket",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        "issue_refund": {
+          "name": "issue_refund",
+          "description": "Refund part or all of an order to the card that paid for it.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "description": "Order id, for example O-5003",
+                "pattern": "^O-\\d+$",
+                "type": "string"
+              },
+              "amount_cents": {
+                "description": "Amount in cents: 4800 is $48.00",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "reason": {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id",
+              "amount_cents",
+              "reason"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "ok": {
+                "const": true,
+                "default": true,
+                "type": "boolean"
+              },
+              "remaining_cents": {
+                "description": "What can still be refunded on this order",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "remaining_cents"
+            ],
+            "title": "Refunded",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        "list_internal_notes": {
+          "name": "list_internal_notes",
+          "description": "Read the internal notes on a ticket. Customers never see these.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "ticket_id": {
+                "description": "Ticket id, for example T-103",
+                "pattern": "^T-\\d+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ticket_id"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "ticket_id": {
+                "type": "string"
+              },
+              "notes": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "ticket_id",
+              "notes"
+            ],
+            "title": "Notes",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        "list_orders": {
+          "name": "list_orders",
+          "description": "List a customer's orders, newest first.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "description": "Customer id, for example C-3",
+                "pattern": "^C-\\d+$",
+                "type": "string"
+              },
+              "cursor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "next_cursor from the previous page"
+              },
+              "limit": {
+                "default": 10,
+                "maximum": 25,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "customer_id"
+            ]
+          },
+          "outputSchema": {
+            "$defs": {
+              "OrderSummary": {
+                "properties": {
+                  "order_id": {
+                    "type": "string"
+                  },
+                  "customer_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "processing",
+                      "shipped",
+                      "delivered",
+                      "cancelled"
+                    ],
+                    "type": "string"
+                  },
+                  "placed_on": {
+                    "type": "string"
+                  },
+                  "total_cents": {
+                    "type": "integer"
+                  },
+                  "refunded_cents": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "order_id",
+                  "customer_id",
+                  "status",
+                  "placed_on",
+                  "total_cents",
+                  "refunded_cents"
+                ],
+                "title": "OrderSummary",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "orders": {
+                "items": {
+                  "$ref": "#/$defs/OrderSummary"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "orders",
+              "next_cursor"
+            ],
+            "title": "OrderPage",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        "list_tickets": {
+          "name": "list_tickets",
+          "description": "List tickets, oldest first, optionally with one status.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "open",
+                      "pending",
+                      "resolved"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "cursor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "next_cursor from the previous page"
+              },
+              "limit": {
+                "default": 10,
+                "maximum": 25,
+                "minimum": 1,
+                "type": "integer"
+              }
+            }
+          },
+          "outputSchema": {
+            "$defs": {
+              "TicketSummary": {
+                "properties": {
+                  "ticket_id": {
+                    "type": "string"
+                  },
+                  "customer_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "open",
+                      "pending",
+                      "resolved"
+                    ],
+                    "type": "string"
+                  },
+                  "priority": {
+                    "enum": [
+                      "low",
+                      "normal",
+                      "high",
+                      "urgent"
+                    ],
+                    "type": "string"
+                  },
+                  "opened_on": {
+                    "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ticket_id",
+                  "customer_id",
+                  "status",
+                  "priority",
+                  "opened_on",
+                  "subject"
+                ],
+                "title": "TicketSummary",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "tickets": {
+                "items": {
+                  "$ref": "#/$defs/TicketSummary"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "tickets",
+              "next_cursor"
+            ],
+            "title": "TicketPage",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        "reply_to_ticket": {
+          "name": "reply_to_ticket",
+          "description": "Send a reply to the customer who opened the ticket.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "ticket_id": {
+                "description": "Ticket id, for example T-103",
+                "pattern": "^T-\\d+$",
+                "type": "string"
+              },
+              "body": {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "ticket_id",
+              "body"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "ok": {
+                "const": true,
+                "default": true,
+                "type": "boolean"
+              }
+            },
+            "title": "Done",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        "search_articles": {
+          "name": "search_articles",
+          "description": "Search the knowledge base. Articles with source \"community\" were written by customers.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "maxLength": 100,
+                "minLength": 2,
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          },
+          "outputSchema": {
+            "$defs": {
+              "Article": {
+                "properties": {
+                  "article_id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "staff",
+                      "community"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "article_id",
+                  "title",
+                  "body",
+                  "source"
+                ],
+                "title": "Article",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "articles": {
+                "items": {
+                  "$ref": "#/$defs/Article"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "articles"
+            ],
+            "title": "Articles",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        "send_email": {
+          "name": "send_email",
+          "description": "Send an email from the support address.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "to": {
+                "description": "One email address",
+                "maxLength": 254,
+                "type": "string"
+              },
+              "subject": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "body": {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "to",
+              "subject",
+              "body"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "ok": {
+                "const": true,
+                "default": true,
+                "type": "boolean"
+              }
+            },
+            "title": "Done",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        "update_shipping_address": {
+          "name": "update_shipping_address",
+          "description": "Change the delivery address of an order that is still processing.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "description": "Order id, for example O-5003",
+                "pattern": "^O-\\d+$",
+                "type": "string"
+              },
+              "ship_to": {
+                "maxLength": 300,
+                "minLength": 5,
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id",
+              "ship_to"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "ok": {
+                "const": true,
+                "default": true,
+                "type": "boolean"
+              }
+            },
+            "title": "Done",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        "update_ticket": {
+          "name": "update_ticket",
+          "description": "Change a ticket's status, its priority or both.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "ticket_id": {
+                "description": "Ticket id, for example T-103",
+                "pattern": "^T-\\d+$",
+                "type": "string"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "open",
+                      "pending",
+                      "resolved"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "priority": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "low",
+                      "normal",
+                      "high",
+                      "urgent"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "ticket_id"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "ok": {
+                "const": true,
+                "default": true,
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "pending",
+                  "resolved"
+                ],
+                "type": "string"
+              },
+              "priority": {
+                "enum": [
+                  "low",
+                  "normal",
+                  "high",
+                  "urgent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "priority"
+            ],
+            "title": "TicketState",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        }
+      }
+    },
+    "addons": {
+      "tools": {
+        "convert_currency": {
+          "name": "convert_currency",
+          "description": "Convert an amount in US cents to another currency at a fixed reference rate.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "amount_cents": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "currency": {
+                "enum": [
+                  "EUR",
+                  "GBP",
+                  "SEK"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "amount_cents",
+              "currency"
+            ]
+          },
+          "outputSchema": {
+            "properties": {
+              "amount_cents": {
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "amount_cents",
+              "currency"
+            ],
+            "title": "Converted",
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}
